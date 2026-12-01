@@ -1,0 +1,28 @@
+# Captured joint-zero positions at 2026-11-06T03:57:46.090587+00:00.
+# Physical MODEL ZERO pose declared by the operator; NOT HOME/init.
+# Updated joint IDs: 10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33.
+# zero = median of 20 stable actual readings; torque states in capture.json.
+# Unrecorded joints are preserved from the previous calibration.
+# sign and all other settings (including IMU, if present) are inherited.
+# Direction and IMU mounting were NOT verified by this capture.
+# Previous calibration: "/home/orangepi/kali/calibration.toml"
+# Previous SHA256: 26a3cd4e2723a551efc2e9cee96aaf24ebe52a9affbf4d85dcc6866f2d237671
+# Exact previous file and raw samples are saved alongside this file.
+
+[joints]
+left_hip_yaw    = { zero = 2056, sign = -1 }
+left_hip_roll   = { zero = 2049, sign = -1 }
+left_hip_pitch  = { zero = 2039, sign = -1 }
+left_knee       = { zero = 2088, sign = -1 }
+left_ankle      = { zero = 2074, sign = -1 }
+neck_pitch      = { zero = 3068, sign = +1 }
+head_pitch      = { zero = 2049, sign = +1 }
+head_yaw        = { zero = 2073, sign = -1 }
+head_roll       = { zero = 2031, sign = -1 }
+right_hip_yaw   = { zero = 2588, sign = -1 }
+right_hip_roll  = { zero = 2059, sign = -1 }
+right_hip_pitch = { zero = 2051, sign = -1 }
+right_knee      = { zero = 2025, sign = -1 }
+right_ankle     = { zero = 1985, sign = -1 }
+[imu]
+mount = [0.683488, 0.001937, 0.011706, 0.729866]

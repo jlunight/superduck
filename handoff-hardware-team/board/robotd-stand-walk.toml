@@ -1,0 +1,41 @@
+# Stand/get-up + walking; original walk-p3 configuration is preserved.
+[bus]
+port = "/dev/ttyS0"
+protocol = "sts"
+present = [20, 21, 22, 23, 24, 30, 31, 32, 33, 10, 11, 12, 13, 14]
+calibration = "/home/orangepi/robot/calibration.toml"
+[policy]
+enabled = true
+mode = "walk"
+walk = "/home/orangepi/robot/policies/2026-11-20_15-44-12_velocity_swizzle.onnx"
+stand = "/home/orangepi/robot/policies/2026-10-26_21-53-17_microduck_stand.onnx"
+sitstand = "/home/orangepi/robot/policies/2026-11-13_15-45-55_microduck_sitstand.onnx"
+ground_pick_period = 5.0
+ground_pick_end_phase = 0.7
+ground_pick_action_scale = 1.0
+ground_pick = "/home/orangepi/robot/policies/2026-11-20_18-12-38_roller_crouch.onnx"
+kick_left = "none"
+kick_right = "/home/orangepi/robot/policies/2026-11-10_21-44-45_ball_kick_right.onnx"
+roulade = "/home/orangepi/robot/policies/2026-11-17_10-32-34_microduck_roulade.onnx"
+gain = 100
+standing_gain_ratio = 1.0
+action_scale = 1.0
+standing_action_scale = 1.0
+[safety]
+battery_empty_shutdown = false
+
+# Preserve native fall recovery, with all active gains <= the hardware limit 100.
+limp_fall = true
+limp_fall_pose_gain = 100
+
+[[policy.skill]]
+name = "roulade"
+duration = 2.5
+chain = true
+command = [0.0, 0.0, 0.0]
+unwind = [0.0, 0.0, 0.0]
+unwind_s = 0.0
+[policy.skill.params]
+action_scale = 0.9
+gain_ratio = 0.9
+

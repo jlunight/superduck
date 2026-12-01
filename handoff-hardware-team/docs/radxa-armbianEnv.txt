@@ -1,0 +1,4 @@
+# 加入 Radxa Zero 3W 的 /boot/armbianEnv.txt（Armbian 26.8.1，厂商内核），然后重启。
+# 把 UART4（M1 模式）映射到排针第 16 脚（RX，GPIO3_B1）和第 18 脚（TX，GPIO3_B2），设备为 /dev/ttyS4。
+# overlay 用完整名称；overlay_prefix 保持出厂值（rk35xx）即可。
+overlays=rk3568-uart4-m1

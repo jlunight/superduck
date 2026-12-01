@@ -1,0 +1,36 @@
+--- a/install.sh
++++ b/install.sh
+@@ -11,8 +11,8 @@
+ 
+ $SSH "$USER@$IP" '
+ set -eu
+-if pgrep -x robotd >/dev/null || pgrep -x guard.sh >/dev/null; then
+-    echo "请先扶稳机器人，停止动作程序、robotd 和 guard.sh，再重新安装。" >&2
++if pgrep -x robotd >/dev/null || pgrep -x guard.sh >/dev/null || pgrep -f "[c]alibration_web.py" >/dev/null; then
++    echo "请先扶稳机器人，停止动作程序、网页校准服务、robotd 和 guard.sh，再重新安装。" >&2
+     exit 1
+ fi
+ if [ -d "$HOME/robot" ]; then
+@@ -23,16 +23,17 @@
+ mkdir -p "$HOME/robot/lib" "$HOME/robot/policies" "$HOME/robot/exp"
+ '
+ cd "$HERE/board"
+-$SCP robotd robotctl calibration.toml robotd-walk-p3.toml run.sh guard.sh stand_test.sh stand_run.py robot_ready.py walk_run.py watch.py rpc.py scan_bus.py zero_pose.py ZERO_POSE.md calibrate_zero.py calibrate_control.py CALIBRATE_ZERO.md walk_record.py WALK_RECORD.md imu_direction_check.py calibrate_imu.py IMU_CALIBRATION.md "$USER@$IP:~/robot/"
++$SCP robotd robotctl calibration.toml robotd-walk-p3.toml run.sh guard.sh stand_test.sh stand_run.py robot_ready.py walk_run.py watch.py rpc.py scan_bus.py zero_pose.py ZERO_POSE.md calibrate_zero.py calibrate_control.py CALIBRATE_ZERO.md walk_record.py WALK_RECORD.md imu_direction_check.py calibrate_imu.py IMU_CALIBRATION.md calibration_web.py calibrate-web.sh CALIBRATION_WEB.md "$USER@$IP:~/robot/"
++$SCP -r calibration-web "$USER@$IP:~/robot/"
+ $SCP lib/libonnxruntime.so.1.28.0 "$USER@$IP:~/robot/lib/"
+ $SCP policies/walk_p3.onnx "$USER@$IP:~/robot/policies/"
+-$SSH "$USER@$IP" 'cd ~/robot && chmod +x robotd robotctl run.sh guard.sh stand_test.sh && ln -sf libonnxruntime.so.1.28.0 lib/libonnxruntime.so && cp scan_bus.py ~/scan_bus.py && sync'
++$SSH "$USER@$IP" 'cd ~/robot && chmod +x robotd robotctl run.sh guard.sh stand_test.sh calibrate-web.sh && ln -sf libonnxruntime.so.1.28.0 lib/libonnxruntime.so && cp scan_bus.py ~/scan_bus.py && sync'
+ 
+ # 校验
+-(md5sum robotd robotctl calibration.toml robotd-walk-p3.toml run.sh guard.sh stand_test.sh stand_run.py robot_ready.py walk_run.py watch.py rpc.py scan_bus.py zero_pose.py ZERO_POSE.md calibrate_zero.py calibrate_control.py CALIBRATE_ZERO.md walk_record.py WALK_RECORD.md imu_direction_check.py calibrate_imu.py IMU_CALIBRATION.md lib/libonnxruntime.so.1.28.0 policies/walk_p3.onnx | sort -k2) > /tmp/handoff-local.md5
+-$SSH "$USER@$IP" 'cd ~/robot && md5sum robotd robotctl calibration.toml robotd-walk-p3.toml run.sh guard.sh stand_test.sh stand_run.py robot_ready.py walk_run.py watch.py rpc.py scan_bus.py zero_pose.py ZERO_POSE.md calibrate_zero.py calibrate_control.py CALIBRATE_ZERO.md walk_record.py WALK_RECORD.md imu_direction_check.py calibrate_imu.py IMU_CALIBRATION.md lib/libonnxruntime.so.1.28.0 policies/walk_p3.onnx | sort -k2' > /tmp/handoff-board.md5
++(md5sum robotd robotctl calibration.toml robotd-walk-p3.toml run.sh guard.sh stand_test.sh stand_run.py robot_ready.py walk_run.py watch.py rpc.py scan_bus.py zero_pose.py ZERO_POSE.md calibrate_zero.py calibrate_control.py CALIBRATE_ZERO.md walk_record.py WALK_RECORD.md imu_direction_check.py calibrate_imu.py IMU_CALIBRATION.md calibration_web.py calibrate-web.sh CALIBRATION_WEB.md lib/libonnxruntime.so.1.28.0 policies/walk_p3.onnx; find calibration-web -type f -exec md5sum {} +) | sort -k2 > /tmp/handoff-local.md5
++$SSH "$USER@$IP" 'cd ~/robot && (md5sum robotd robotctl calibration.toml robotd-walk-p3.toml run.sh guard.sh stand_test.sh stand_run.py robot_ready.py walk_run.py watch.py rpc.py scan_bus.py zero_pose.py ZERO_POSE.md calibrate_zero.py calibrate_control.py CALIBRATE_ZERO.md walk_record.py WALK_RECORD.md imu_direction_check.py calibrate_imu.py IMU_CALIBRATION.md calibration_web.py calibrate-web.sh CALIBRATION_WEB.md lib/libonnxruntime.so.1.28.0 policies/walk_p3.onnx; find calibration-web -type f -exec md5sum {} +) | sort -k2' > /tmp/handoff-board.md5
+ if diff -q /tmp/handoff-local.md5 /tmp/handoff-board.md5 >/dev/null; then
+-    echo "installed and verified: 25 files match on $IP"
++    echo "installed and verified: scripts, runtime and calibration web files match on $IP"
+ else
+     echo "MISMATCH after install:"; diff /tmp/handoff-local.md5 /tmp/handoff-board.md5; exit 1
+ fi

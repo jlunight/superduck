@@ -1,0 +1,22 @@
+{
+  "source_revision": "2f87ace",
+  "source_archive_sha256": "e776c6ca7a4a5ddb9f01e299c2aa0c6c805551410a7eef091d05e262c37ac22c",
+  "rust": "1.89.0",
+  "target": "aarch64-unknown-linux-gnu",
+  "minimum_glibc": "2.35",
+  "linker": "aarch64-linux-gnu-gcc 13; target board glibc link libraries",
+  "robotd_sha256": "c4949ef0956adf98db301e9e582d5ee2355c85181f33b22eb2349753fa6bb3ce",
+  "original_robotd_sha256": "5e4389627a9a3a535a4cd0ab88f9c47176212a971e0f5e9388ef79a4477746f5",
+  "dependency": "rustypot 1.6.0",
+  "dependency_crate_sha256": "ab36a098e48013e3dcf9b5e99a5bc802159fd021452bc56bc5e492235413fc33",
+  "patch_sha256": "870e78fbec403c608776c6809f53fead986d6cc5b903890820a7c7d84b4328dc",
+  "stream_source_sha256": "3ecdd980b44635237e8569aad8bfc8e16ba86bfc8c0d3006bafdfd3c4d4fdf0b",
+  "target_libc_sha256": "ef03ec857c3f494ca792bf4084538ef674e63ed485580f60a03b814b92d5165c",
+  "tests": {
+    "rustypot": 38,
+    "python_unit": 12,
+    "arm64_startup": 5,
+    "physical_motion_tested": false,
+    "policy_inference_tested": false
+  }
+}

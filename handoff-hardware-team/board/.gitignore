@@ -1,0 +1,4 @@
+__pycache__/
+zero-logs/
+calibration-captures/
+exp/walk-*/

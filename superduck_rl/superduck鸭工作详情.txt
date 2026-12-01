@@ -1,0 +1,419 @@
+校准后的鸭子
+
+orangepi@orangepizero3wpro:~$ ifconfig
+lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536
+        inet 127.0.0.1  netmask 255.0.0.0
+        inet6 ::1  prefixlen 128  scopeid 0x10<host>
+        loop  txqueuelen 1000  (Local Loopback)
+        RX packets 0  bytes 0 (0.0 B)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 0  bytes 0 (0.0 B)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+wlan0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 10.31.0.192  netmask 255.255.255.0  broadcast 10.31.0.255
+        inet6 fe80::cc49:1847:36fa:869  prefixlen 64  scopeid 0x20<link>
+        ether 8c:cd:fe:85:d5:77  txqueuelen 1000  (Ethernet)
+        RX packets 6561  bytes 1219793 (1.2 MB)
+        RX errors 0  dropped 377  overruns 0  frame 0
+        TX packets 211  bytes 30439 (30.4 KB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+orangepi@orangepizero3wpro:~$
+
+sudo arp-scan --interface=eno1 --localnet |grep 8c:cd:fe:85:d5:77
+
+walk动作-----------------------------------------------------------------------------------------
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+uv run train Mjlab-Velocity-Flat-SuperDuck \
+  --env.scene.num-envs 4096 \
+  --agent.max_iterations 15000
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+nohup  uv run train Mjlab-Velocity-Flat-SuperDuck --env.scene.num-envs 4096 --agent.max_iterations 4000 --agent.run-name walk> logs/walk.log 2>&1 &
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+nohup  uv run train Mjlab-Velocity-Flat-SuperDuck \
+  --env.scene.num-envs 4096 \
+  --agent.load-run 2026-11-10_09-50-35_velocity \
+  --agent.load-checkpoint model_750.pt \
+  --agent.resume True \
+  --agent.max_iterations 3500 \
+  > logs/nohup_velocity.log 2>&1 &
+
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+uv run play Mjlab-Velocity-Flat-SuperDuck \
+  --checkpoint-file logs/rsl_rl/velocity/2026-11-02_22-05-24_velocity/model_3000.pt \
+  --num-envs 1
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+uv run python scripts/infer_policy.py \
+  --walking logs/rsl_rl/velocity/2026-11-10_14-06-15_velocity/2026-11-10_14-06-15_velocity.onnx  \
+  --new-cmd-obs
+
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+./.venv/bin/python scripts/export.py Mjlab-Velocity-Flat-SuperDuck \
+  --checkpoint-file "/home/orangepi/wdm/superduck/superduck_rl/logs/rsl_rl/velocity/2026-11-04_12-08-35_velocity/model_1500.pt" \
+  --onnx-file "/home/orangepi/wdm/superduck/superduck_rl/logs/rsl_rl/velocity/2026-11-04_12-08-35_velocity/model_1500.onnx"
+
+standup动-----------------------------------------------------------------------------------------
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+nohup uv run train Mjlab-StandUp-Flat-SuperDuck   --env.scene.num-envs 4096   --agent.max-iterations 15000   --agent.num-steps-per-env 24   > standup_superduck.log 2>&1 &
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+nohup uv run train Mjlab-StandUp-Flat-SuperDuck \
+  --env.scene.num-envs 4096 \
+  --agent.load-run 2026-10-26_16-31-51_superduck_stand \
+  --agent.load-checkpoint model_5750.pt \
+  --agent.resume True \
+  --agent.max_iterations 4250 > standup_superduck.log 2>&1 &
+
+
+uv run play Mjlab-StandUp-Flat-SuperDuck   --checkpoint-file logs/rsl_rl/superduck_stand/2026-10-28_09-24-36_superduck_stand/model_1250.pt   --num-envs 1
+
+sitstand动作-----------------------------------------------------------------------------------------
+
+cd /home/orangepi/wdm/xgoduck_rl
+nohup uv run train Mjlab-SitStand-Flat-SuperDuck \
+  --env.scene.num-envs 4096 \
+  --agent.max-iterations 15000 \
+  > sitstand_superduck.log 2>&1 &
+
+cd /home/orangepi/wdm/xgoduck_rl
+uv run play Mjlab-SitStand-Flat-SuperDuck \
+  --checkpoint-file logs/rsl_rl/superduck_sitstand/2026-10-23_10-13-55_superduck/model_3500.pt
+
+cd /home/orangepi/wdm/xgoduck_rl
+uv run python scripts/infer_policy.py \
+  --sitstand logs/rsl_rl/superduck_sitstand/2026-10-23_10-13-55_superduck/2026-10-23_10-13-55_superduck.onnx \
+  --new-cmd-obs
+
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+uv run play Mjlab-SitStand-Flat-SuperDuck \
+  --checkpoint-file logs/rsl_rl/superduck_sitstand/2026-11-11_10-19-54_superduck_sitstand/model_2250.pt \
+  --num-envs 1
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+uv run python scripts/infer_policy.py \
+  --sitstand logs/rsl_rl/superduck_sitstand/2026-11-13_14-10-14_superduck_sitstand/2026-11-13_14-10-14_superduck_sitstand.onnx \
+  --new-cmd-obs
+
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+uv run python scripts/export.py Mjlab-SitStand-Flat-SuperDuck \
+  --checkpoint-file logs/rsl_rl/superduck_sitstand/2026-10-26_09-16-48_superduck_sitstand/model_2500.pt \
+  --onnx-file logs/rsl_rl/superduck_sitstand/2026-10-26_09-16-48_superduck_sitstand/sitstand_2500.onnx
+
+nohup uv run train Mjlab-SitStand-Flat-SuperDuck \
+  --env.scene.num-envs 4096 \
+  --agent.max_iterations 15000 \
+  --agent.run-name superduck_sitstand \
+  > logs/nohup_sitstand.log 2>&1 &
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+nohup uv run train Mjlab-SitStand-Flat-SuperDuck \
+  --env.scene.num-envs 2049 \
+  --agent.load-run 2026-11-12_22-27-19_superduck_sitstand \
+  --agent.load-checkpoint model_8500.pt \
+  --agent.resume True \
+  --agent.max_iterations 10000 > sitstand_superduck.log 2>&1 &
+
+roulade动作-----------------------------------------------------------------------------------------
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+WANDB_MODE=offline nohup uv run train Mjlab-Roulade-Flat-SuperDuck \
+  --env.scene.num-envs 2029 \
+  --agent.max_iterations 15000  \
+ > roulade_superduck.log 2>&1 &
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+WANDB_MODE=offline  uv run train Mjlab-Roulade-Flat-SuperDuck \
+  --env.scene.num-envs 4049 \
+  --agent.load-run 2026-11-17_21-43-37_superduck_roulade \
+  --agent.load-checkpoint model_2750.pt \
+  --agent.resume True \
+  --agent.max_iterations 20000 > roulade_superduck.log 2>&1 &
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+uv run python scripts/infer_policy.py   \
+     --standing logs/rsl_rl/superduck_stand/2026-10-28_09-24-36_superduck_stand/2026-10-28_09-24-36_superduck_stand.onnx  \
+     --roulade logs/rsl_rl/superduck_roulade/2026-11-17_21-32-36_superduck_roulade/2026-11-17_21-32-36_superduck_roulade.onnx \
+     --new-cmd-obs   \
+     --roulade-duration 2.5
+按R触发
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+uv run python scripts/export.py Mjlab-Roulade-Flat-SuperDuck \
+  --checkpoint-file logs/rsl_rl/superduck_roulade/2026-10-27_22-25-12_superduck_roulade/model_8000.pt \
+  --onnx-file logs/rsl_rl/superduck_roulade/2026-10-27_22-25-12_superduck_roulade/model_8000.onnx
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+uv run play Mjlab-Roulade-Flat-SuperDuck \
+  --checkpoint-file logs/rsl_rl/superduck_roulade/2026-11-18_12-02-59_superduck_roulade/model_2500.pt \
+  --num-envs 1
+
+ballkick动作-----------------------------------------------------------------------------------------
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+uv run train Mjlab-BallKick-Flat-SuperDuck \
+  --env.scene.num-envs 4096 \
+  --agent.max_iterations 10000
+
+nohup uv run train Mjlab-BallKick-Flat-SuperDuck \
+  --env.scene.num-envs 4096 \
+  --agent.load-run 2026-11-10_21-00-42_ball_kick_right \
+  --agent.load-checkpoint model_5000.pt \
+  --agent.resume True \
+  --agent.max_iterations 10000 > ballkick_superduck.log 2>&1 &
+
+
+# 按 L 触发右脚踢球（K 是左脚）；脚本会自动加载带球的 scene_ball.xml 并把球摆在脚前
+uv run scripts/infer_policy.py \
+  --standing logs/rsl_rl/superduck_stand/2026-10-28_09-24-36_superduck_stand/2026-10-28_09-24-36_superduck_stand.onnx  \
+  --kick-right logs/rsl_rl/ball_kick_right/2026-11-10_19-35-15_ball_kick_right/2026-11-10_19-35-15_ball_kick_right.onnx \
+  --new-cmd-obs
+
+uv run play Mjlab-BallKick-Flat-SuperDuck \
+  --num-envs 1 \
+  --checkpoint-file logs/rsl_rl/ball_kick_right/2026-11-10_21-44-45_ball_kick_right/model_5000.pt
+
+uv run python scripts/export.py Mjlab-BallKick-Flat-SuperDuck \
+  --checkpoint-file logs/rsl_rl/ball_kick_right/2026-11-10_21-44-45_ball_kick_right/model_7000.pt \
+  --onnx-file logs/rsl_rl/ball_kick_right/2026-11-10_21-44-45_ball_kick_right/model_7000.onnx
+
+pickup动作-----------------------------------------------------------------------------------------
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+uv run train Mjlab-GroundPick-Flat-SuperDuck \
+  --env.scene.num-envs 4096 \
+  --agent.max_iterations 15000 
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+WANDB_MODE=offline nohup uv run train Mjlab-GroundPick-Flat-SuperDuck \
+  --env.scene.num-envs 4049 \
+  --agent.max_iterations 15000  \
+ > groundpick_superduck.log 2>&1 &
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+WANDB_MODE=offline nohup uv run train Mjlab-GroundPick-Flat-SuperDuck \
+  --agent.resume True \
+  --agent.load-run 2026-11-20_09-26-59_ground_pick \
+  --agent.load-checkpoint model_2250.pt \
+  --env.scene.num-envs 4049 \
+  > groundpick_superduck.log 2>&1 &
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+uv run scripts/infer_policy.py \
+  --standing logs/rsl_rl/superduck_stand/2026-10-28_09-24-36_superduck_stand/2026-10-28_09-24-36_superduck_stand.onnx  \
+  --ground-pick logs/rsl_rl/ground_pick/2026-11-19_10-40-32_ground_pick/2026-11-19_10-40-32_ground_pick.onnx \
+  --new-cmd-obs
+键盘按 G 触发一次 ground pick（周期 4 s，默认与训练一致）
+
+uv run play Mjlab-GroundPick-Flat-SuperDuck \
+  --checkpoint-file logs/rsl_rl/ground_pick/2026-11-20_10-14-44_ground_pick/model_5750.pt \
+  --num-envs 1
+
+swizzle动作-----------------------------------------------------------------------------------------
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+WANDB_MODE=offline nohup uv run train Mjlab-Velocity-Swizzle-SuperDuck \
+  --env.scene.num-envs 4096 \
+  --agent.max_iterations 5000 \
+  > swizzle_superduck.log 2>&1 &
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+uv run play Mjlab-Velocity-Swizzle-SuperDuck \
+  --checkpoint-file logs/rsl_rl/velocity_swizzle/2026-11-20_14-25-35_velocity_swizzle/model_2000.pt \
+  --num-envs 1
+
+roller crouch动作-----------------------------------------------------------------------------------------
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+WANDB_MODE=offline nohup uv run train Mjlab-RollerCrouch-Flat-SuperDuck \
+  --env.scene.num-envs 4096 > roller_crouch.log 2>&1 &
+
+uv run play Mjlab-RollerCrouch-Flat-SuperDuck \
+  --checkpoint-file logs/rsl_rl/roller_crouch/2026-11-20_18-12-38_roller_crouch/model_7999.pt \
+  --num-envs 1
+
+uv run --no-sync python scripts/infer_policy.py \
+  --roller --new-cmd-obs \
+  --walking  logs/rsl_rl/velocity_swizzle/2026-11-20_15-44-12_velocity_swizzle/2026-11-20_15-44-12_velocity_swizzle.onnx \
+  --standing logs/rsl_rl/superduck_stand/2026-10-26_21-53-17_superduck_stand/2026-10-26_21-53-17_superduck_stand.onnx \
+  --ground-pick logs/rsl_rl/roller_crouch/2026-11-20_18-12-38_roller_crouch/2026-11-20_18-12-38_roller_crouch.onnx
+按`G` 触发蹲滑，方向键给`vx` （蹲着滑）；轮滑模式左右/A/E 现在是调目标航向
+
+查看xgoduck的站立效果：
+cd /home/orangepi/wdm/xgoduck_rl
+uv run play Mjlab-StandUp-Flat-XgoDuck \
+  --checkpoint-file logs/rsl_rl/xgoduck_standup/2026-10-10_19-16-45_xgoduck/model_750.pt
+
+cd /home/orangepi/wdm/xgoduck_rl
+uv run scripts/infer_policy.py \
+  --standing logs/rsl_rl/xgoduck_standup/2026-10-10_19-16-45_xgoduck/2026-10-10_19-16-45_xgoduck.onnx \
+  --new-cmd-obs
+
+查看起立的碰撞模型
+cd /home/orangepi/wdm/xgoduck_rl
+uv run python scripts/view_superduck_model.py --standup --collisions
+
+生成指定onnx：
+cd /home/orangepi/wdm/xgoduck_rl
+uv run python scripts/export.py Mjlab-StandUp-Flat-SuperDuck \
+  --checkpoint-file logs/rsl_rl/superduck_standup/2026-10-22_22-17-53_superduck/model_7000.pt \
+  --onnx-file logs/rsl_rl/superduck_standup/2026-10-22_22-17-53_superduck/superduck_standup_7000.onnx
+
+查看superduck的站立效果
+uv run play Mjlab-StandUp-Flat-SuperDuck   --checkpoint-file logs/rsl_rl/superduck_standup/2026-10-23_16-02-46_superduck/model_500.pt
+
+查看superduck的行走效果：
+
+cd /home/orangepi/wdm/xgoduck_rl
+uv run python scripts/infer_policy.py \
+  --walking logs/rsl_rl/superduck_velocity/2026-10-21_22-38-34_superduck/2026-10-21_22-38-34_superduck.onnx
+
+VL53L7CX VL53L8CX多区域8x8TOF飞行时间测距传感器 激光测距模块
+
+查看模型：
+cd /home/orangepi/wdm/xgoduck_rl
+uv run python - <<'PY'
+import re
+import time
+import mujoco
+import mujoco.viewer
+
+from mjlab_superduck.robot.superduck_constants import (
+    SUPERDUCK_HOME_FRAME,
+    get_standup_spec,
+)
+
+spec = get_standup_spec()
+model = spec.compile()
+data = mujoco.MjData(model)
+
+base_pos = [0.0, 0.0, 0.18]
+base_quat = [1.0, 0.0, 0.0, 0.0]
+
+data.qpos[:] = 0.0
+data.qvel[:] = 0.0
+data.qpos[0:3] = base_pos
+data.qpos[3:7] = base_quat
+
+for pattern, value in SUPERDUCK_HOME_FRAME.joint_pos.items():
+    for j in range(model.njnt):
+        name = model.joint(j).name
+        if name and re.match(pattern, name):
+            qadr = model.jnt_qposadr[j]
+            data.qpos[qadr] = value
+
+mujoco.mj_forward(model, data)
+
+for a in range(model.nu):
+    trnid = model.actuator_trnid[a, 0]
+    if trnid >= 0:
+        qadr = model.jnt_qposadr[trnid]
+        data.ctrl[a] = data.qpos[qadr]
+
+print("Base is pinned in the air at z=0.18")
+print("Use the Control panel to move joints manually.")
+
+with mujoco.viewer.launch_passive(model, data, show_left_ui=True, show_right_ui=True) as viewer:
+    while viewer.is_running():
+        data.qpos[0:3] = base_pos
+        data.qpos[3:7] = base_quat
+        data.qvel[0:6] = 0.0
+        mujoco.mj_step(model, data)
+        data.qpos[0:3] = base_pos
+        data.qpos[3:7] = base_quat
+        data.qvel[0:6] = 0.0
+        mujoco.mj_forward(model, data)
+        viewer.sync()
+        time.sleep(0.01)
+PY
+
+实机站立：
+cd ~/robot
+sh stand-walk.sh --stand-only
+
+实机行走：
+python3 walk_run.py 0.2 2
+
+轮滑滑行：
+cd ~/robot
+sh stand-walk.sh --stand-only
+python3 walk_run.py 0.4 6 --hold --then ground_pick
+
+坐下站立:
+cd ~/robot
+sh stand-walk.sh --stand-only
+./robotctl --robot-socket /tmp/robotd.sock robot do sit_toggle
+
+翻滚:
+cd ~/robot
+sh stand-walk.sh --stand-only
+./robotctl --robot-socket /tmp/robotd.sock robot do roulade
+
+拾取：
+cd ~/robot
+sh stand-walk.sh --stand-only
+./robotctl --robot-socket /tmp/robotd.sock robot do ground_pick
+
+踢球：
+cd ~/robot
+sh stand-walk.sh --stand-only
+./robotctl --robot-socket /tmp/robotd.sock robot do kick_right
+
+校准
+pkill -x guard.sh
+pkill -x robotd
+python3 calibrate_zero.py --interactive
+python3 calibrate_zero.py --ready --apply
+cd ~/robot
+python3 zero_pose.py --execute
+
+切换init:
+cd ~/robot
+sh run.sh stand-walk
+./robotctl --robot-socket /tmp/robotd.sock robot init
+
+卸力
+cd ~/robot
+sh run.sh stand-walk
+./robotctl --robot-socket /tmp/robotd.sock robot relax --yes
+
+更换策略：
+cd ~/robot
+sh run.sh stand-walk
+python3 set_policy.py stand  2026-10-28_09-24-36_superduck_stand.onnx  --restart
+python3 set_policy.py walk  2026-11-10_14-06-15_velocity.onnx --restart
+python3 set_policy.py sitstand 2026-11-13_15-45-55_superduck_sitstand.onnx --restart
+python3 set_policy.py ground_pick 2026-11-20_18-12-38_roller_crouch.onnx --restart
+python3 set_policy.py roulade 2026-11-17_10-32-34_superduck_roulade.onnx --restart
+python3 set_policy.py kick_right 2026-11-10_21-44-45_ball_kick_right.onnx --restart
+
+启动：
+
+pkill -x guard.sh
+pkill -x robotd
+sh run.sh stand-walk 
+cd ~/robot
+sh run.sh stand-walk
+
+
+cd /home/orangepi/wdm/superduck/superduck_rl
+
+nohup uv run train Mjlab-Roulade-Flat-SuperDuck \
+  --env.scene.num-envs 4096 \
+  --agent.load-run 2026-10-27_17-49-39_superduck_roulade \
+  --agent.load-checkpoint model_5000.pt \
+  --agent.resume True \
+  --agent.max_iterations 10000 \
+  > roulade_resume_from_5000.log 2>&1 &
+
+sudo nmcli dev wifi connect "xunlong_orangepi_5G" password "xunlong_orangepi_12345678"
+

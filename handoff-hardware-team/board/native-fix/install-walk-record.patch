@@ -1,0 +1,23 @@
+--- a/install.sh
++++ b/install.sh
+@@ -23,16 +23,16 @@
+ mkdir -p "$HOME/robot/lib" "$HOME/robot/policies" "$HOME/robot/exp"
+ '
+ cd "$HERE/board"
+-$SCP robotd robotctl calibration.toml robotd-walk-p3.toml run.sh guard.sh stand_test.sh stand_run.py robot_ready.py walk_run.py watch.py rpc.py scan_bus.py zero_pose.py ZERO_POSE.md calibrate_zero.py CALIBRATE_ZERO.md "$USER@$IP:~/robot/"
++$SCP robotd robotctl calibration.toml robotd-walk-p3.toml run.sh guard.sh stand_test.sh stand_run.py robot_ready.py walk_run.py watch.py rpc.py scan_bus.py zero_pose.py ZERO_POSE.md calibrate_zero.py CALIBRATE_ZERO.md walk_record.py WALK_RECORD.md "$USER@$IP:~/robot/"
+ $SCP lib/libonnxruntime.so.1.28.0 "$USER@$IP:~/robot/lib/"
+ $SCP policies/walk_p3.onnx "$USER@$IP:~/robot/policies/"
+ $SSH "$USER@$IP" 'cd ~/robot && chmod +x robotd robotctl run.sh guard.sh stand_test.sh && ln -sf libonnxruntime.so.1.28.0 lib/libonnxruntime.so && cp scan_bus.py ~/scan_bus.py && sync'
+ 
+ # 校验
+-(md5sum robotd robotctl calibration.toml robotd-walk-p3.toml run.sh guard.sh stand_test.sh stand_run.py robot_ready.py walk_run.py watch.py rpc.py scan_bus.py zero_pose.py ZERO_POSE.md calibrate_zero.py CALIBRATE_ZERO.md lib/libonnxruntime.so.1.28.0 policies/walk_p3.onnx | sort -k2) > /tmp/handoff-local.md5
+-$SSH "$USER@$IP" 'cd ~/robot && md5sum robotd robotctl calibration.toml robotd-walk-p3.toml run.sh guard.sh stand_test.sh stand_run.py robot_ready.py walk_run.py watch.py rpc.py scan_bus.py zero_pose.py ZERO_POSE.md calibrate_zero.py CALIBRATE_ZERO.md lib/libonnxruntime.so.1.28.0 policies/walk_p3.onnx | sort -k2' > /tmp/handoff-board.md5
++(md5sum robotd robotctl calibration.toml robotd-walk-p3.toml run.sh guard.sh stand_test.sh stand_run.py robot_ready.py walk_run.py watch.py rpc.py scan_bus.py zero_pose.py ZERO_POSE.md calibrate_zero.py CALIBRATE_ZERO.md walk_record.py WALK_RECORD.md lib/libonnxruntime.so.1.28.0 policies/walk_p3.onnx | sort -k2) > /tmp/handoff-local.md5
++$SSH "$USER@$IP" 'cd ~/robot && md5sum robotd robotctl calibration.toml robotd-walk-p3.toml run.sh guard.sh stand_test.sh stand_run.py robot_ready.py walk_run.py watch.py rpc.py scan_bus.py zero_pose.py ZERO_POSE.md calibrate_zero.py CALIBRATE_ZERO.md walk_record.py WALK_RECORD.md lib/libonnxruntime.so.1.28.0 policies/walk_p3.onnx | sort -k2' > /tmp/handoff-board.md5
+ if diff -q /tmp/handoff-local.md5 /tmp/handoff-board.md5 >/dev/null; then
+-    echo "installed and verified: 19 files match on $IP"
++    echo "installed and verified: 21 files match on $IP"
+ else
+     echo "MISMATCH after install:"; diff /tmp/handoff-local.md5 /tmp/handoff-board.md5; exit 1
+ fi

@@ -1,0 +1,31 @@
+# Captured joint-zero positions at 2026-10-16T03:08:19.740815+00:00.
+# Physical MODEL ZERO pose declared by the operator; NOT HOME/init.
+# Updated joint IDs: 10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 30, 31, 32, 33, 34.
+# zero = median of 20 stable actual readings; torque states in capture.json.
+# Unrecorded joints are preserved from the previous calibration.
+# sign and all other settings (including IMU, if present) are inherited.
+# Direction and IMU mounting were NOT verified by this capture.
+# Previous calibration: "/home/orangepi/robot/calibration.toml"
+# Previous SHA256: 2938d8c542e7d0f2798c828299b9de2e59eed69fba777fb768357898160a2aa3
+# Exact previous file and raw samples are saved alongside this file.
+
+[joints]
+left_hip_yaw     = { zero = 2044, sign = -1 } # ID 20
+left_hip_roll    = { zero = 2037, sign = -1 } # ID 21
+left_hip_pitch   = { zero = 2066, sign = -1 } # ID 22
+left_knee        = { zero = 2046, sign = -1 } # ID 23
+left_ankle       = { zero = 2039, sign = -1 } # ID 24
+neck_pitch       = { zero = 2046, sign = +1 } # ID 30
+head_pitch       = { zero = 2036, sign = +1 } # ID 31
+head_yaw         = { zero = 2049, sign = -1 } # ID 32
+head_roll        = { zero = 2023, sign = +1 } # ID 33
+mouth            = { zero = 2045, sign = -1 } # ID 34
+right_hip_yaw    = { zero = 2049, sign = -1 } # ID 10
+right_hip_roll   = { zero = 2113, sign = -1 } # ID 11
+right_hip_pitch  = { zero = 2037, sign = -1 } # ID 12
+right_knee       = { zero = 2041, sign = -1 } # ID 13
+right_ankle      = { zero = 2042, sign = -1 } # ID 14
+
+[imu]
+mount = [0.700502565, 0.017405415, 0.002892592, 0.713431735]
+#mount = [0.683488, 0.001937, 0.011706, 0.729866]

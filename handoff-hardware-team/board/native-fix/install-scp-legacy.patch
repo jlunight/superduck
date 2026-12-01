@@ -1,0 +1,13 @@
+--- a/install.sh
++++ b/install.sh
+@@ -7,7 +7,9 @@
+ USER="${2:-kp}"; PASS="${3:-admin}"
+ HERE="$(cd "$(dirname "$0")" && pwd)"
+ SSH="sshpass -p $PASS ssh -o PubkeyAuthentication=no -o IdentitiesOnly=yes -o IdentityAgent=none -o ConnectTimeout=10"
+-SCP="sshpass -p $PASS scp -o PubkeyAuthentication=no -o IdentitiesOnly=yes -o IdentityAgent=none"
++# OpenSSH 9+ scp 默认使用 SFTP；部分板端 SSH 服务未启用该子系统。
++# -O 使用远端已有的 scp 命令，文件、目录上传都不依赖 SFTP。
++SCP="sshpass -p $PASS scp -O -o PubkeyAuthentication=no -o IdentitiesOnly=yes -o IdentityAgent=none"
+ 
+ $SSH "$USER@$IP" '
+ set -eu

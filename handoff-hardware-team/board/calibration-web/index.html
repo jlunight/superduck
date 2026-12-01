@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>小鸭校准工作台</title><link rel="stylesheet" href="/style.css"><script type="importmap">{"imports":{"three":"/ref/vendor/three.module.min.js"}}</script></head>
+<body>
+<header><div><div class="eyebrow">MICRODUCK · HARDWARE WORKBENCH</div><h1>小鸭校准工作台</h1></div><div id="connection" class="pill">尚未连接</div></header>
+<section class="toolbar"><div class="actions"><button id="connect" class="primary">连接实机</button><button id="disconnect">断开并释放串口</button><button id="release-all" class="danger">全部卸力 · 空格</button></div><label class="support"><input id="supported" type="checkbox">我已支撑机身，关节有活动空间</label></section>
+<div class="notice">锁定和归零会让实物运动。网页失联超过 5 秒或关闭服务会卸力，请保持支撑；校准期间保持此页面在前台。</div>
+<div id="error" class="error" role="alert" hidden></div><div id="message" class="message" role="status">正在连接网页服务…</div>
+<main>
+<section class="viewer-card card"><div class="section-heading"><h2>姿态与关节</h2><span id="model-label" class="pill">加载3D模型</span></div>
+<div class="segmented" id="modes"><button data-mode="measured" class="active">实机姿态</button><button data-mode="zero">零位参考</button><button data-mode="home">HOME参考</button><button data-mode="positive">选中关节 +10° 参考</button></div>
+<div id="canvas"><div id="loading">加载离线 3D 资源…</div></div>
+<div class="viewer-tools"><div><button data-view="front">正面</button><button data-view="side">侧面</button><button data-view="top">俯视</button></div><button id="heading-zero">将当前朝向设为显示正前方</button></div>
+<div id="view-help" class="subtle">拖动旋转视角，滚轮缩放；点击模型上的舵机可选中关节。参考姿势只改变画面。</div>
+<div class="metrics"><div><span>前后倾 · 前倾为正</span><strong id="forward">—</strong></div><div><span>左右倾 · 左倾为正</span><strong id="left">—</strong></div><div><span>IMU 数据</span><strong id="imu-live">未连接</strong></div></div>
+</section>
+<section class="controls card"><nav class="tabs"><button data-tab="servo" class="active">舵机零位</button><button data-tab="imu">IMU安装方向</button></nav>
+<div id="servo-panel">
+<div class="step-title"><span>01</span><h2>选关节，摆成模型零位</h2></div>
+<p class="subtle">先看“零位参考”。可以卸力后手摆，也可以锁定当前位置，再单独微调。保存沿用现有 sign，不会自动判断安装方向。</p>
+<div class="select-row"><button id="previous" title="上一个关节 · A">← A</button><select id="joint" aria-label="选择舵机"></select><button id="next" title="下一个关节 · D">D →</button></div>
+<div id="joint-summary" class="readout">连接后显示实测位置、零位与舵机限位。</div>
+<div class="actions"><button id="lock-all" class="primary">锁定全部当前位置</button><button id="lock">锁定选中</button><button id="release">卸力选中</button></div>
+<div class="tuning"><label>每次微调 <select id="step"><option value="0.5">0.5°</option><option value="1" selected>1°</option><option value="3">3°</option><option value="5">5°</option><option value="10">10°</option></select></label><label>速度 <select id="speed"><option value="5">5°/s</option><option value="10" selected>10°/s</option><option value="20">20°/s</option><option value="30">30°/s</option></select></label><button id="settings">应用步长 / 速度</button></div>
+<div class="jog"><button id="minus">−</button><div>沿已保存 sign 微调<br><small>按 + / − 即时调整</small></div><button id="plus">＋</button></div>
+<div class="actions pose-actions"><button id="home" class="home-action">实机归 HOME</button><button id="zero">选中归已保存零位</button><button id="zero-all">全部归已保存零位</button></div>
+<p class="subtle">实机归 HOME = 已保存零位 + 模型预设角度。按上方设定速度缓慢到位并保持；左侧“HOME参考”仅用于看图。</p>
+<div class="step-title"><span>02</span><h2>记录并保存</h2></div>
+<label class="support"><input id="model-zero" type="checkbox">要记录的关节已按模型 0° 摆正（不是 HOME）</label>
+<div class="actions"><button id="record">记录选中零位</button><button id="record-all">一键记录全部零位</button></div>
+<div id="draft-summary" class="readout">尚无待保存零位</div>
+<div class="actions"><button id="save-joints" class="primary">保存舵机校准</button><button id="discard-joints">丢弃零位草稿</button></div>
+</div>
+<div id="imu-panel" hidden>
+<h2>水平微调 · 当前姿态归 0°</h2>
+<p class="subtle">安装方向已正确、躯干实际已水平，但读数还有几度偏差时使用。可以保持已到位的 HOME；采样和保存都保持当前舵机姿势。</p>
+<label class="support"><input id="level-confirmed" type="checkbox">白色躯干实际已水平、静止，当前读数偏差需要修正</label>
+<button id="imu-level" class="primary full">将当前水平姿态校正为 0°</button>
+<p class="subtle">静置1秒、采样约3秒后预览新 mount，再点下方保存。适用总倾角不超过15°；安装前后左右方向沿用原标定，不能靠这一步重新确定。</p>
+<details id="imu-full-calibration"><summary>重新校准安装方向：俯趴 / 仰躺 + 直立</summary>
+<p class="subtle">两姿态采样需先全部卸力、支撑躯干，再按实物摆放。躯干本身有倾斜时，不能把 HOME 当水平参考。</p>
+<div class="step-title"><span>01</span><h2>采集平躺姿态</h2></div>
+<label>第一姿态 <select id="first-pose"><option value="prone">俯趴 · 胸口朝下（默认）</option><option value="supine">仰躺 · 背面朝下</option></select></label>
+<p id="first-help" class="subtle">垫稳白色躯干，胸口朝下、背面朝上，别让头、腿或线缆把它顶斜。</p>
+<button id="imu-first" class="primary full">摆稳了，采集第一姿态</button><div id="first-status" class="readout">尚未采集</div>
+<div class="step-title"><span>02</span><h2>采集直立姿态</h2></div>
+<p class="subtle">托住白色躯干，顶部朝上，前后左右摆正；脚可以着地，无需自己站稳。</p>
+<button id="imu-upright" class="primary full">躯干已摆正，采集直立姿态</button>
+</details>
+<div id="capture-progress" class="readout">每次静置 1 秒，再采样约 3 秒。</div>
+<div class="step-title"><span>保存</span><h2>预览结果，保存 mount</h2></div>
+<p class="subtle">候选算出后，3D和倾角按新 mount 显示。保持同一水平姿态时应接近 0°，实时读数仍会有小幅波动。</p>
+<div id="imu-result" class="readout">尚无候选。可以水平微调，或展开两姿态安装方向校准。</div>
+<div class="actions"><button id="save-imu" class="primary">保存IMU校准</button><button id="discard-imu">退出候选 / 重来</button></div>
+</div>
+</section>
+<section class="telemetry card"><div class="section-heading"><h2>15 个舵机 · 实时反馈</h2><span id="bus-summary" class="subtle">未连接</span></div><div class="table-scroll"><table><thead><tr><th>ID / 部位</th><th>实测 raw</th><th>模型角度</th><th>已存零位</th><th>草稿零位</th><th>目标 raw</th><th>温度</th><th>电压</th><th>电流</th><th>状态</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="files card"><div><h2>保存位置与备份</h2><p id="file-path" class="mono">—</p><p id="backup" class="subtle">每次保存都先保留旧文件；舵机保存改 zero，IMU保存改 mount。</p><p class="subtle">保存后，下次启动 robotd 加载。网页不启动行走模型。</p></div><a class="button" href="/api/calibration" download="calibration.toml">下载当前 calibration.toml</a></section>
+<details class="card diagnostics"><summary>IMU 原始反馈与诊断</summary><pre id="diagnostics">等待连接</pre></details>
+</main><footer><span id="version">calibration-web-v3-imu-level</span><span>离线3D资源 · 与命令行共用校准文件 · <a href="/ref/LOCAL-CHANGES.md">模型来源</a></span></footer>
+<script type="module" src="/app.js"></script></body></html>

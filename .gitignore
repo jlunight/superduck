@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+
+# 训练产物
+logs/
+wandb/
+*.log
+nohup.out
+MUJOCO_LOG.TXT
+*.pt
+
+# 部署侧构建缓存与二进制
+handoff-hardware-team/.build/
+handoff-hardware-team/generated/
+handoff-hardware-team/board/robotd
+handoff-hardware-team/board/robotctl
+handoff-hardware-team/board/lib/
+handoff-hardware-team/source/*.tar.gz
+handoff-hardware-team/board/calibration-web/ref/assets/*.bin
+
+# BAM 原始/处理数据与拟合日志
+hd1910_bam/data_raw_hd1910/
+hd1910_bam/raw_flat/
+hd1910_bam/processed/
+hd1910_bam/studies/
+hd1910_bam/compare_plots/

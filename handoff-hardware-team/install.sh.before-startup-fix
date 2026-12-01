@@ -1,0 +1,27 @@
+#!/bin/sh
+# install.sh <radxa-ip> [用户名] [密码]
+# 把 board/ 复制到 Radxa 的 ~/robot，并用 md5 校验每个文件。
+# 电脑上需要 sshpass。每次断电后重新运行（断电曾把板上脚本清零）。
+set -e
+IP="${1:?usage: install.sh <radxa-ip> [user] [password]}"
+USER="${2:-kp}"; PASS="${3:-admin}"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+SSH="sshpass -p $PASS ssh -o PubkeyAuthentication=no -o IdentitiesOnly=yes -o IdentityAgent=none -o ConnectTimeout=10"
+SCP="sshpass -p $PASS scp -o PubkeyAuthentication=no -o IdentitiesOnly=yes -o IdentityAgent=none"
+
+$SSH "$USER@$IP" 'mkdir -p ~/robot/lib ~/robot/policies ~/robot/exp'
+cd "$HERE/board"
+$SCP robotd robotctl calibration.toml robotd-walk-p3.toml run.sh guard.sh stand_test.sh stand_run.py walk_run.py watch.py rpc.py scan_bus.py "$USER@$IP:~/robot/"
+$SCP lib/libonnxruntime.so.1.28.0 "$USER@$IP:~/robot/lib/"
+$SCP policies/walk_p3.onnx "$USER@$IP:~/robot/policies/"
+$SSH "$USER@$IP" 'cd ~/robot && chmod +x robotd robotctl run.sh guard.sh stand_test.sh && ln -sf libonnxruntime.so.1.28.0 lib/libonnxruntime.so && cp scan_bus.py ~/scan_bus.py && sync'
+
+# 校验
+(md5sum robotd robotctl calibration.toml robotd-walk-p3.toml run.sh guard.sh stand_test.sh stand_run.py walk_run.py watch.py rpc.py scan_bus.py lib/libonnxruntime.so.1.28.0 policies/walk_p3.onnx | sort -k2) > /tmp/handoff-local.md5
+$SSH "$USER@$IP" 'cd ~/robot && md5sum robotd robotctl calibration.toml robotd-walk-p3.toml run.sh guard.sh stand_test.sh stand_run.py walk_run.py watch.py rpc.py scan_bus.py lib/libonnxruntime.so.1.28.0 policies/walk_p3.onnx | sort -k2' > /tmp/handoff-board.md5
+if diff -q /tmp/handoff-local.md5 /tmp/handoff-board.md5 >/dev/null; then
+    echo "installed and verified: 14 files match on $IP"
+else
+    echo "MISMATCH after install:"; diff /tmp/handoff-local.md5 /tmp/handoff-board.md5; exit 1
+fi
+$SSH "$USER@$IP" 'ls /dev/ttyS0 >/dev/null 2>&1 && echo "/dev/ttyS0 present" || echo "WARNING: /dev/ttyS0 missing - check the UART/runtime overlay mapping and reboot"'

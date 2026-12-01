@@ -1,0 +1,51 @@
+{
+  "repository": "https://github.com/kissqy/Microduck-kissqy",
+  "commit": "7a52d297a9adfe6d2315481953dc64060252d142",
+  "files": [
+    {
+      "path": "duck.js",
+      "git_blob": "d04cc776db3e69944105360e0c91e211c0902adb"
+    },
+    {
+      "path": "pose.js",
+      "git_blob": "77c0fa1ad62e577019a8c665636f2b05105f28bc"
+    },
+    {
+      "path": "pose-state.js",
+      "git_blob": "76b395da446aa253c1f16e8a9eafdf636181c6f8"
+    },
+    {
+      "path": "joint-map.js",
+      "git_blob": "10db1ec4f89c0b1f78c9ba0848d8b47f39d5616c"
+    },
+    {
+      "path": "calibration-reference.js",
+      "git_blob": "2c418c25b426efffd8a6deb41312063a1bc2b56b"
+    },
+    {
+      "path": "joint-reference.js",
+      "git_blob": "bb2ecbeaf6ea95c700691aceac8c1b8a901ff3ee"
+    },
+    {
+      "path": "vendor/three.module.min.js",
+      "git_blob": "20d3c112761a519c7780a5ccc9f72a40937fa83b"
+    },
+    {
+      "path": "vendor/three.core.min.js",
+      "git_blob": "70c40977daa0f6e1e312c6b58e9bfe49cb5a87a4"
+    },
+    {
+      "path": "vendor/OrbitControls.js",
+      "git_blob": "adc45e53cc94af093650c07b468d8ed84cc788ff"
+    },
+    {
+      "path": "assets/duck-visual.bin",
+      "git_blob": "89e7ee3ead3763a03e28158a7e619be65105e1e6"
+    },
+    {
+      "path": "assets/duck-visual.json",
+      "git_blob": "122f64678b2447858f1dbed007538958cfa63819"
+    }
+  ],
+  "local_changes": "Only index.html and compare.js are local. Upstream renderer and model files are unchanged."
+}

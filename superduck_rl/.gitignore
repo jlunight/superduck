@@ -1,0 +1,40 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.python-version
+# uv.lock
+
+
+
+# Virtual environments
+.venv
+
+# Logs and databases
+wandb
+logs
+agents
+
+*.pch
+nohup.out
+*.onnx
+beyondmimic_motions/
+artifacts/
+*.npz
+
+src/mjlab_superduck/robot/superduck.bak/*
+src/mjlab_superduck/robot/superduck_test/*
+data/
+*.pt
+
+claude_experiments/
+
+backup_onnx/
+
+
+logdir/.claude/
+logdir/
+logdir/.claude/worktrees/

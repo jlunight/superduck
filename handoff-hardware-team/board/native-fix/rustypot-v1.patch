@@ -1,0 +1,21 @@
+--- a/src/dynamixel_protocol/v1.rs
++++ b/src/dynamixel_protocol/v1.rs
+@@ -2,7 +2,7 @@
+ 
+ use super::{
+     packet::{InstructionPacket, Packet, StatusPacket},
+-    CommunicationErrorKind, Protocol,
++    CommunicationErrorKind,
+ };
+ 
+ const BROADCAST_ID: u8 = 254;
+@@ -264,7 +264,8 @@
+ 
+ #[derive(Debug)]
+ pub(crate) struct V1;
+-impl Protocol<PacketV1> for V1 {}
++#[path = "v1_stream.rs"]
++mod stream;
+ 
+ fn crc(data: &[u8]) -> u8 {
+     let mut crc: u8 = 0;
